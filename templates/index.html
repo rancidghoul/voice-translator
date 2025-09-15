@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Translator — NNDL</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-mode">
+  <div class="translator-wrapper">
+    <div class="header-row">
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          <div class="title">NNDL Translator</div>
+          <div class="subtitle">Text, speech, image and PDF translation — local history & quick actions</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="icon-btn" id="theme-toggle-btn" title="Toggle theme">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" fill="currentColor"/></svg>
+        </button>
+        <button class="ghost-btn" id="clear-history-btn" title="Clear all history">Clear history</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="language-bar">
+          <div class="select">
+            <select id="source-lang-select">
+              <option value="auto">Detect language</option>
+              {% for name, code in languages.items() %}
+              <option value="{{ code }}">{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button class="icon-btn" id="swap-btn" title="Swap source/target">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z" fill="currentColor"/></svg>
+          </button>
+
+          <div class="select">
+            <select id="target-lang-select">
+              {% for name, code in languages.items() %}
+              <option value="{{ code }}" {% if name == 'English' %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="text-panels">
+          <div class="panel source-panel">
+            <textarea id="source-text" placeholder="Type or paste text here — or click Speak / Upload"></textarea>
+            <div class="panel-toolbar">
+              <span class="small" id="source-hint">No text yet</span>
+              <button class="action" id="mic-btn">🎤 Speak</button>
+              <button class="action" id="upload-btn">📁 Upload</button>
+            </div>
+          </div>
+
+          <div class="panel target-panel">
+            <div id="target-text" class="content" contenteditable="false" aria-live="polite"></div>
+            <div class="panel-toolbar">
+              <span id="audio-duration" class="small"></span>
+              <div class="kv">
+                <button class="action" id="speak-btn" title="Listen">🔊</button>
+                <button class="action" id="copy-btn" title="Copy translation">Copy</button>
+                <button class="action" id="download-btn" title="Download .txt">Download</button>
+                <button class="action" id="save-toggle-btn" title="Save/unsave current">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-row" style="margin-top:14px;">
+          <button class="primary-btn" id="translate-btn">Translate</button>
+          <button class="ghost-btn" id="conversation-btn">Conversation</button>
+          <label class="ghost-btn" for="doc-input" style="margin:0; cursor:pointer;">Upload file</label>
+          <input type="file" id="doc-input" accept=".txt,.pdf,.png,.jpg,.jpeg" style="display:none;">
+          <div style="flex:1"></div>
+          <div class="small-txt">History saved locally on server — recent first</div>
+        </div>
+      </div>
+
+      <div class="history-ui card">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div class="tabs" role="tablist">
+            <div class="tab active" data-tab="history">History</div>
+            <div class="tab" data-tab="saved">Saved</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <div class="badge" id="history-count">0</div>
+          </div>
+        </div>
+
+        <div class="history-list" id="history-panel-content">
+          <!-- items inserted here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cultural Context Panel -->
+  <div class="cultural-panel" style="display: none;">
+    <div class="panel-header">
+      <h4>Cultural Context</h4>
+      <button class="icon-btn" id="close-cultural-btn">×</button>
+    </div>
+    <div id="cultural-context" class="cultural-content">
+      <div class="cultural-tip">
+        <div class="tip-icon">💡</div>
+        <div class="tip-content">
+          <p>Select text to see cultural insights</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conversation modal -->
+  <div id="conversation-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0">Conversation</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="ghost-btn" id="conv-toggle-btn">Start</button>
+          <button class="ghost-btn" id="close-modal-btn">Close</button>
+        </div>
+      </div>
+
+      <div class="transcript" id="conversation-transcript" style="min-height:300px"></div>
+
+      <div class="conversation-controls">
+        <div style="display:flex;gap:8px;">
+          <select id="conv-a-lang"><option value="en-US">A: English</option></select>
+          <select id="conv-b-lang"><option value="es-ES">B: Spanish</option></select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <span id="conv-status" class="small-txt">Idle</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
